@@ -173,6 +173,11 @@ interface KickApi {
         @Url url: String
     ): List<ChannelVideo>
 
+    @GET("api/v1/channels/{channelId}/videos")
+    suspend fun getWebChannelVideos(
+        @Path("channelId") channelId: Long
+    ): com.lechixy.kick.data.channel.model.WebChannelVideosResponse
+
     @GET
     suspend fun search(
         @Url url: String

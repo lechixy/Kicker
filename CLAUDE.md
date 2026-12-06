@@ -1,0 +1,4 @@
+- Run tests with `./gradlew testDebugUnitTest` or `./gradlew connectedDebugAndroidTest`; on Windows use `gradlew.bat`.
+- When changing shared documentation, update the matching English and Turkish text where both versions cover it.
+- Name changelog files directly by the `versionCode` value.
+- Keep the keystore, its Base64 content, and passwords out of the repository and out of chat.

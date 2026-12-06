@@ -126,9 +126,10 @@ class KickRepository(
                 durationMs = (clip.duration * 1000).toLong().takeIf { it > 0 } ?: recording.durationMs
             )
         }
+        val knownVodId = recording.vodId ?: findVodIdInChannelVideos(recording)
         val (vodId, response) = resolveRecordedPlayback(
-            recording.vodId ?: recording.id,
-            recording.videoUuid.takeIf { recording.vodId == null },
+            knownVodId ?: recording.id,
+            recording.videoUuid.takeIf { knownVodId == null },
         )
         check(response.playbackUrl.vod.isNotBlank())
         return recording.copy(
@@ -183,7 +184,47 @@ class KickRepository(
 
     suspend fun getChannelVideos(slug: String): List<ChannelVideo> {
         val fullUrl = "https://kick.com/api/v2/channels/$slug/videos"
-        return api.getChannelVideos(fullUrl)
+        val videos = api.getChannelVideos(fullUrl)
+        return attachWebVodIds(videos)
+    }
+
+    // Saved recordings (history, continue watching) may only carry the v2 video UUID.
+    private suspend fun findVodIdInChannelVideos(recording: RecordedPlayback): String? {
+        val uuid = recording.videoUuid?.takeIf { it.isNotBlank() } ?: return null
+        val slug = recording.channelSlug?.takeIf { it.isNotBlank() } ?: return null
+        return try {
+            getChannelVideos(slug).firstOrNull { it.video?.uuid == uuid || it.uuid == uuid }?.vodId?.takeIf { it.isNotBlank() }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    // kick.com/api/v2 no longer returns vod_id and the v1 video detail lookup was removed (405),
+    // so VOD ids come from the web.kick.com channel video list, matched by broadcast start time.
+    private suspend fun attachWebVodIds(videos: List<ChannelVideo>): List<ChannelVideo> {
+        if (videos.all { !it.vodId.isNullOrBlank() }) return videos
+        val channelId = videos.firstNotNullOfOrNull { it.channelId } ?: return videos
+        val webVideosByStart = try {
+            api.getWebChannelVideos(channelId).data
+                .filter { it.id.isNotBlank() }
+                .mapNotNull { video -> com.lechixy.kick.data.channel.model.normalizeVideoStartTime(video.startTime)?.let { it to video } }
+                .toMap()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            return videos
+        }
+        // The v2 list now also returns the channel's banner as every video's thumbnail; prefer the per-video frame.
+        return videos.map { video ->
+            if (!video.vodId.isNullOrBlank()) return@map video
+            val web = webVideosByStart[com.lechixy.kick.data.channel.model.normalizeVideoStartTime(video.startTime)]
+                ?: return@map video
+            val thumbnail = web.thumbnail?.src?.takeIf { it.isNotBlank() }
+                ?.let { com.lechixy.kick.data.channel.model.VideoThumbnail(src = it) } ?: video.thumbnail
+            video.copy(vodId = web.id, thumbnail = thumbnail)
+        }
     }
 
     suspend fun search(query: String): SearchData {

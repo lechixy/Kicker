@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import com.lechixy.kick.data.player.model.RecordedPlayback
+import com.lechixy.kick.data.player.model.needsRefresh
+import com.lechixy.kick.data.player.model.withVodFrom
 import com.lechixy.kick.data.chat.model.recordingStartInstant
 
 @Serializable
@@ -91,7 +93,13 @@ object WatchHistoryStore {
     internal fun attachRecordings(channelSlug: String, recordings: List<RecordedPlayback>) {
         val current = mutableEntries.value
         val updated = current.map { entry ->
-            if (entry.recording != null || !entry.channelSlug.equals(channelSlug, ignoreCase = true)) return@map entry
+            if (!entry.channelSlug.equals(channelSlug, ignoreCase = true)) return@map entry
+            entry.recording?.let { saved ->
+                if (!saved.needsRefresh()) return@map entry
+                val upgraded = saved.withVodFrom(recordings)
+                return@map if (upgraded === saved) entry
+                else entry.copy(recording = upgraded, thumbnail = upgraded.thumbnail ?: entry.thumbnail)
+            }
             val recording = recordings.firstOrNull {
                 entry.matchesBroadcast(entry.copy(key = "recording:${it.progressId}",
                     recording = it, livestreamId = null, vodId = null, startTime = it.startTime))

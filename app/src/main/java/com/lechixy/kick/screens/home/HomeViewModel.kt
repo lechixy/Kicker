@@ -12,7 +12,10 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
 import javax.inject.Inject
 
+import com.lechixy.kick.data.player.model.needsRefresh
+import com.lechixy.kick.data.player.model.needsVodLookup
 import com.lechixy.kick.data.player.model.toRecording
+import com.lechixy.kick.data.player.model.withVodFrom
 import com.lechixy.kick.data.player.local.WatchHistoryEntry
 import com.lechixy.kick.data.player.local.WatchHistoryStore
 import com.lechixy.kick.data.player.model.RecordedPlayback
@@ -49,6 +52,31 @@ class HomeViewModel @Inject constructor(
     val watchHistory = WatchHistoryStore.entries
     private val requestedHistoryArtwork = mutableSetOf<String>()
 
+    init {
+        refreshStaleHistory()
+    }
+
+    /** Upgrades saved entries that lack a VOD id or only have the channel banner as artwork. */
+    private fun refreshStaleHistory() {
+        val slugs = WatchHistoryStore.entries.value
+            .filter { it.recording?.needsRefresh() == true }
+            .map { it.channelSlug }
+            .distinct()
+            .filter { requestedHistoryArtwork.add(it) }
+        if (slugs.isEmpty()) return
+        viewModelScope.launch {
+            for (slug in slugs) {
+                try {
+                    loadHistoryRecordings(slug)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Keep the stored entry; opening it retries the lookup.
+                }
+            }
+        }
+    }
+
     fun removeHistory(key: String) = com.lechixy.kick.data.player.local.WatchHistoryStore.remove(key)
 
     fun clearHistory() = com.lechixy.kick.data.player.local.WatchHistoryStore.clear()
@@ -68,7 +96,16 @@ class HomeViewModel @Inject constructor(
     }
 
     suspend fun resolveHistoryRecording(entry: WatchHistoryEntry): RecordedPlayback? {
-        entry.recording?.let { return it }
+        entry.recording?.let { saved ->
+            if (!saved.needsVodLookup()) return saved
+            return try {
+                saved.withVodFrom(loadHistoryRecordings(entry.channelSlug))
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                saved
+            }
+        }
         entry.vodId?.takeIf { it.isNotBlank() }?.let {
             return RecordedPlayback(id = it, title = entry.title, durationMs = 0,
                 thumbnail = entry.thumbnail, startTime = entry.startTime, livestreamId = entry.livestreamId)
@@ -86,6 +123,7 @@ class HomeViewModel @Inject constructor(
 
     fun refresh() {
         requestedHistoryArtwork.clear()
+        refreshStaleHistory()
         loadHome(refreshing = true)
         loadFollowing()
     }

@@ -6,7 +6,10 @@ import org.junit.Test
 
 import com.lechixy.kick.data.channel.model.ChannelVideo
 import com.lechixy.kick.data.channel.model.VideoIdentity
+import com.lechixy.kick.data.player.model.needsRefresh
+import com.lechixy.kick.data.player.model.needsVodLookup
 import com.lechixy.kick.data.player.model.toRecording
+import com.lechixy.kick.data.player.model.withVodFrom
 
 class PlaybackProgressTest {
     @Test fun progressIsIsolatedPerRecordingAndCanMoveBackwards() {
@@ -54,5 +57,43 @@ class PlaybackProgressTest {
         val legacy = ChannelVideo(id = 42, video = VideoIdentity("legacy-video-uuid"))
         assertEquals("legacy-video-uuid", legacy.toRecording()?.progressId)
         assertEquals(legacy.toRecording()?.progressId, legacy.copy(vodId = "stream-vod-id").toRecording()?.progressId)
+    }
+
+    @Test fun savedHistoryRecordingWithOnlyVideoUuidPicksUpVodIdFromFreshList() {
+        val saved = ChannelVideo(id = 42, video = VideoIdentity("legacy-video-uuid")).toRecording()!!
+        assertTrue(saved.needsVodLookup())
+        val fresh = listOf(
+            ChannelVideo(id = 7, vodId = "other-vod", video = VideoIdentity("other-uuid")).toRecording()!!,
+            ChannelVideo(id = 42, vodId = "stream-vod-id", video = VideoIdentity("legacy-video-uuid"),
+                thumbnail = com.lechixy.kick.data.channel.model.VideoThumbnail("https://example.com/vod.jpg")).toRecording()!!,
+        )
+        val resolved = saved.withVodFrom(fresh)
+        assertEquals("stream-vod-id", resolved.vodId)
+        assertNull(resolved.videoUuid)
+        assertEquals("https://example.com/vod.jpg", resolved.thumbnail)
+        assertEquals(saved.progressId, resolved.progressId)
+        assertFalse(resolved.needsVodLookup())
+        assertSame(saved, saved.withVodFrom(emptyList()))
+    }
+
+    @Test fun savedRecordingWithChannelBannerThumbnailGetsPerVideoThumbnail() {
+        val banner = "https://web.kick.com/api/v1/channels/26239555/thumbnail.jpeg?height=720"
+        val saved = ChannelVideo(id = 42, vodId = "vod-1", video = VideoIdentity("uuid"),
+            thumbnail = com.lechixy.kick.data.channel.model.VideoThumbnail(banner)).toRecording()!!
+        assertFalse(saved.needsVodLookup())
+        assertTrue(saved.needsRefresh())
+        val fresh = ChannelVideo(id = 42, vodId = "vod-1", video = VideoIdentity("uuid"),
+            thumbnail = com.lechixy.kick.data.channel.model.VideoThumbnail("https://web.kick.com/api/v1/videos/vod-1/thumbnails/1.jpeg")).toRecording()!!
+        val resolved = saved.withVodFrom(listOf(fresh))
+        assertEquals("https://web.kick.com/api/v1/videos/vod-1/thumbnails/1.jpeg", resolved.thumbnail)
+        assertFalse(resolved.needsRefresh())
+        // A fresh copy that still only has the banner leaves the saved entry untouched.
+        assertSame(saved, saved.withVodFrom(listOf(fresh.copy(thumbnail = banner))))
+    }
+
+    @Test fun clipsAndDirectUrlsNeverNeedVodLookup() {
+        val saved = ChannelVideo(id = 42, video = VideoIdentity("uuid")).toRecording()!!
+        assertFalse(saved.copy(id = "clip_1").needsVodLookup())
+        assertFalse(saved.copy(directUrl = "https://example.com/a.mp4").needsVodLookup())
     }
 }
