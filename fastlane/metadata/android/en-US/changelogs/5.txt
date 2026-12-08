@@ -1,0 +1,1 @@
+Crop black or solid-color bars around videos, separately for top/bottom and sides, or keep them in the ambient lighting. Open Following, Search, and You straight from the app's launcher shortcuts. Recorded broadcasts play again, including those in Continue watching, and video cards show each broadcast's own thumbnail instead of the channel banner.
