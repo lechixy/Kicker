@@ -56,7 +56,9 @@ internal enum class LauncherDestination(val route: String, val label: Int, val g
 
 internal suspend fun publishLauncherShortcuts(context: Context, session: StateFlow<AccountSession>) {
     val manager = context.getSystemService(ShortcutManager::class.java) ?: return
-    val iconSize = minOf(manager.iconMaxWidth, manager.iconMaxHeight).coerceAtLeast(1)
+    // iconMax* is the visible icon size; an adaptive bitmap covers the full 108/72 layer.
+    val iconSize = (minOf(manager.iconMaxWidth, manager.iconMaxHeight) * ADAPTIVE_LAYER / ADAPTIVE_VISIBLE)
+        .toInt().coerceAtLeast(1)
     val defaultShortcuts = LauncherDestination.entries.map { it.shortcut(context, iconSize) }
     session.map { state -> state.profile?.avatar?.takeIf { state.signedIn && it.isNotBlank() } }
         .distinctUntilChanged()
@@ -76,12 +78,24 @@ internal suspend fun publishLauncherShortcuts(context: Context, session: StateFl
         }
 }
 
+// Adaptive icon geometry in dp: a 108 layer of which the launcher shows the middle 72.
+private const val ADAPTIVE_LAYER = 108f
+private const val ADAPTIVE_VISIBLE = 72f
+
+// Matches YouTube's launcher shortcuts: a 10dp inset on the 108dp layer, then the 24-unit
+// Material glyph box centered in a 48-unit viewport, so the glyph box spans 44 of 108.
+internal const val SHORTCUT_GLYPH_FRACTION = (ADAPTIVE_LAYER - 2 * 10f) * 24f / 48f / ADAPTIVE_LAYER
+
+internal fun shortcutGlyphBounds(size: Int): IntArray {
+    val glyph = Math.round(size * SHORTCUT_GLYPH_FRACTION)
+    val start = (size - glyph) / 2
+    return intArrayOf(start, start, start + glyph, start + glyph)
+}
+
 private fun createShortcutIcon(context: Context, size: Int, glyph: Int, avatar: Bitmap?): Icon {
     val icon = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(icon)
-    // Keep the same visible glyph size when switching from an adaptive layer to a flat bitmap.
-    val inset = size / 8
-    val edge = size - inset
+    val (inset, _, edge, _) = shortcutGlyphBounds(size).toList()
     if (avatar == null) {
         ContextCompat.getDrawable(context, glyph)?.apply {
             setBounds(inset, inset, edge, edge)
@@ -96,7 +110,8 @@ private fun createShortcutIcon(context: Context, size: Int, glyph: Int, avatar: 
         }
         canvas.drawRect(0f, 0f, size.toFloat(), size.toFloat(), gradientPaint)
     } else {
-        val diameter = (edge - inset).toFloat()
+        // The launcher's mask shapes the avatar, so fill the visible part of the layer.
+        val diameter = size * ADAPTIVE_VISIBLE / ADAPTIVE_LAYER
         val scale = diameter / minOf(avatar.width, avatar.height)
         val crop = Matrix().apply {
             setScale(scale, scale)
@@ -109,5 +124,5 @@ private fun createShortcutIcon(context: Context, size: Int, glyph: Int, avatar: 
         }
         canvas.drawCircle(size / 2f, size / 2f, diameter / 2, paint)
     }
-    return Icon.createWithBitmap(icon)
+    return Icon.createWithAdaptiveBitmap(icon)
 }
