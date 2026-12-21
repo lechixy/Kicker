@@ -38,7 +38,8 @@ internal fun RecordedChatView(
             streamerSlug = channel.slug, channelId = channel.id, isReplay = true,
             onHideChat = onHideChat, onOpenChannel = onOpenChannel, modifier = modifier,
             autoHideHeader = autoHideHeader,
-            playerControlsVisible = playerHost.isControlsVisible,
+            chromeVisible = playerHost.isChromeVisible,
+            onChromeTouch = playerHost::onChatTouch,
             composer = { chatContent ->
                 Column(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1f).fillMaxWidth()) { chatContent() }

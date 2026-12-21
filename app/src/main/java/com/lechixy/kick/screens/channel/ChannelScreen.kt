@@ -224,7 +224,15 @@ fun ChannelScreen(
     val followAction = rememberAccountFollowAction(state.channel?.slug ?: channelSlug)
 
     var isProfilePhotoExpanded by remember(channelSlug) { mutableStateOf(false) }
-    val isControlsVisible = playerHost?.isControlsVisible ?: true
+    val isChromeVisible = playerHost?.isChromeVisible ?: true
+    if (playerHost != null) {
+        LaunchedEffect(playerHost, playerHost.isChatChromeVisible, playerHost.isChatTouching, playerHost.chatChromeRevision) {
+            if (playerHost.isChatChromeVisible && !playerHost.isChatTouching) {
+                delay(PlayerHostState.CHAT_CHROME_TIMEOUT_MS)
+                playerHost.hideChatChrome()
+            }
+        }
+    }
     val isChatVisible = playerHost?.isChatVisible ?: true
     val chatWidthFraction = playerHost?.chatWidthFraction ?: SettingsKeys.chatWidth(configuration.screenWidthDp).defaultValue
     val isTheaterMode = playerHost?.isTheaterMode ?: false
@@ -320,7 +328,8 @@ fun ChannelScreen(
                     drops = drops,
                     onHideChat = onHide,
                     autoHideHeader = autoHideHeader,
-                    playerControlsVisible = playerHost?.isControlsVisible == true,
+                    chromeVisible = playerHost?.isChromeVisible,
+                    onChromeTouch = playerHost?.let { host -> host::onChatTouch },
                     modifier = chatMod,
                     onOpenChannel = { slug -> openChatChannel(slug) }
                 )
@@ -518,7 +527,7 @@ fun ChannelScreen(
                                                     header.placeRelative(0, -hidden)
                                                 }
                                             } else Modifier,
-                                            visible = isProfilePhotoExpanded || if (isWide || !hasPlayback) true else isControlsVisible,
+                                            visible = isProfilePhotoExpanded || if (isWide || !hasPlayback) true else isChromeVisible,
                                             enter = expandVertically(tween(300)) + fadeIn(tween(300)),
                                             exit = shrinkVertically(tween(300)) + fadeOut(tween(300))
                                         ) {
@@ -966,7 +975,8 @@ private fun ChannelChatSection(
     drops: DropsViewModel,
     onHideChat: (() -> Unit)?,
     autoHideHeader: Boolean,
-    playerControlsVisible: Boolean,
+    chromeVisible: Boolean?,
+    onChromeTouch: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     onOpenChannel: (String) -> Unit = {}
 ) {
@@ -1048,7 +1058,8 @@ private fun ChannelChatSection(
         onDisconnectClick = viewModel::disconnectChat,
         onHideChat = onHideChat,
         autoHideHeader = autoHideHeader,
-        playerControlsVisible = playerControlsVisible,
+        chromeVisible = chromeVisible,
+        onChromeTouch = onChromeTouch,
         onOpenChannel = onOpenChannel,
         floatingComposer = LocalConfiguration.current.smallestScreenWidthDp < 600 && channel.livestream != null,
         belowHeader = {

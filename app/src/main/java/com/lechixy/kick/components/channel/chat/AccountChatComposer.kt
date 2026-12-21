@@ -344,12 +344,21 @@ private fun ComposerContent(
             }
         }
     }
-    val pointsButton: @Composable () -> Unit = {
+    val pointsButton: @Composable (Boolean) -> Unit = { compactOverlay ->
         BalanceTooltip(points, unlimited = ownChannel, unavailable = pointsEnabled == false) {
-            AnimatedPoints(points, Modifier.clip(RoundedCornerShape(8.dp))
-                .clickable(onClickLabel = stringResource(R.string.channel_points_title)) { showPointsDialog = true }
-                .padding(vertical = 8.dp, horizontal = 4.dp),
-                unlimited = ownChannel, unavailable = pointsEnabled == false, earnedPoints = earnedPoints)
+            if (compactOverlay) {
+                // Same floating surface as the drops button next to it.
+                ChatOverlaySurface(onClick = { showPointsDialog = true }) {
+                    AnimatedPoints(points, Modifier.height(34.dp).padding(horizontal = 8.dp),
+                        unlimited = ownChannel, unavailable = pointsEnabled == false, earnedPoints = earnedPoints,
+                        iconSize = 18.dp)
+                }
+            } else {
+                AnimatedPoints(points, Modifier.clip(RoundedCornerShape(8.dp))
+                    .clickable(onClickLabel = stringResource(R.string.channel_points_title)) { showPointsDialog = true }
+                    .padding(vertical = 8.dp, horizontal = 4.dp),
+                    unlimited = ownChannel, unavailable = pointsEnabled == false, earnedPoints = earnedPoints)
+            }
         }
     }
     ChatComposerPanel(
@@ -366,7 +375,7 @@ private fun ComposerContent(
         collapsedActions = if (session.signedIn || drops != null) {
             {
                 dropsButton(true)
-                if (session.signedIn) pointsButton()
+                if (session.signedIn) pointsButton(true)
             }
         } else null,
         chatContent = {
@@ -493,7 +502,7 @@ private fun ComposerContent(
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pointsButton()
+                pointsButton(false)
                 BalanceTooltip(kicks, isKicks = true) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon(painterResource(R.drawable.kicks_color), stringResource(R.string.chat_kicks_balance),
@@ -627,7 +636,8 @@ private fun AnimatedPoints(
     modifier: Modifier = Modifier,
     unlimited: Boolean = false,
     unavailable: Boolean = false,
-    earnedPoints: Long = 0L
+    earnedPoints: Long = 0L,
+    iconSize: androidx.compose.ui.unit.Dp = chatBalanceIconSize,
 ) {
     val pulse = remember { Animatable(1f) }
     var previous by remember { mutableStateOf(points) }
@@ -642,7 +652,7 @@ private fun AnimatedPoints(
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Icon(painterResource(R.drawable.bubble_chart_24dp_e3e3e3_fill1_wght400_grad0_opsz24),
             stringResource(R.string.chat_channel_points), tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(chatBalanceIconSize).graphicsLayer { scaleX = pulse.value; scaleY = pulse.value; rotationZ = (pulse.value - 1f) * 45f })
+            modifier = Modifier.size(iconSize).graphicsLayer { scaleX = pulse.value; scaleY = pulse.value; rotationZ = (pulse.value - 1f) * 45f })
         if (unavailable) Icon(painterResource(R.drawable.points_unavailable), stringResource(R.string.points_disabled),
             Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         else if (unlimited) Icon(painterResource(R.drawable.all_inclusive_24dp_e3e3e3_fill0_wght400_grad0_opsz24),

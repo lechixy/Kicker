@@ -222,6 +222,40 @@ class PlayerHostState(
     var channelHeaderHeightPx by mutableIntStateOf(0)
 
     var isControlsVisible by mutableStateOf(false)
+        private set
+
+    /**
+     * Phone chrome (channel header above the tabs and the chat header) shows and hides as one unit:
+     * a player tap reveals it with the player controls, and touching chat reveals it on its own.
+     */
+    var isChatChromeVisible by mutableStateOf(false)
+        private set
+    var isChatTouching by mutableStateOf(false)
+        private set
+    var chatChromeRevision by mutableIntStateOf(0)
+        private set
+    private var chatReleasedAtMs = 0L
+
+    val isChromeVisible: Boolean get() = isControlsVisible || isChatChromeVisible
+
+    fun updateControlsVisibility(visible: Boolean) {
+        // Hiding the player controls (tap or timeout) takes the chat chrome with it, unless chat
+        // was just used and its own timer should finish first.
+        if (!visible && !isChatTouching &&
+            android.os.SystemClock.uptimeMillis() - chatReleasedAtMs >= CHAT_CHROME_TIMEOUT_MS
+        ) isChatChromeVisible = false
+        isControlsVisible = visible
+    }
+
+    fun onChatTouch(touching: Boolean) {
+        isChatTouching = touching
+        if (touching) isChatChromeVisible = true else chatReleasedAtMs = android.os.SystemClock.uptimeMillis()
+        chatChromeRevision++
+    }
+
+    fun hideChatChrome() {
+        if (!isChatTouching) isChatChromeVisible = false
+    }
 
     fun effectiveChatFraction(hasSideChat: Boolean): Float {
         if (!hasSideChat) return 0f
@@ -459,6 +493,9 @@ class PlayerHostState(
     }
 
     companion object {
+        /** How long the shared phone chrome stays up after the last chat touch. */
+        const val CHAT_CHROME_TIMEOUT_MS = 3_500L
+
         val Saver = listSaver<PlayerHostState, Any?>(
             save = {
                 listOf(it.mode.name, it.slug, it.chatWidthFraction,

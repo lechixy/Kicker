@@ -141,7 +141,9 @@ fun ChatView(
     isReplay: Boolean = false,
     highTraffic: Boolean = false,
     autoHideHeader: Boolean = false,
-    playerControlsVisible: Boolean = false,
+    /** Shared phone chrome state; when set, the header follows it instead of its own timer. */
+    chromeVisible: Boolean? = null,
+    onChromeTouch: ((Boolean) -> Unit)? = null,
     floatingComposer: Boolean = false,
     belowHeader: @Composable () -> Unit = {},
 ) {
@@ -179,13 +181,14 @@ fun ChatView(
     var headerVisible by remember(autoHideHeader) { mutableStateOf(true) }
     var chatInteraction by remember { mutableIntStateOf(0) }
     var touchingChat by remember { mutableStateOf(false) }
-    LaunchedEffect(autoHideHeader, chatInteraction, touchingChat, showOptions, playerControlsVisible) {
-        if (autoHideHeader && playerControlsVisible) headerVisible = true
-        if (autoHideHeader && !touchingChat && !showOptions && !playerControlsVisible) {
+    LaunchedEffect(autoHideHeader, chatInteraction, touchingChat, showOptions, chromeVisible) {
+        if (autoHideHeader && chromeVisible == null && !touchingChat && !showOptions) {
             delay(3_000)
             headerVisible = false
         }
     }
+    val latestChromeTouch by rememberUpdatedState(onChromeTouch)
+    val headerShown = if (autoHideHeader && chromeVisible != null) chromeVisible || showOptions else headerVisible
     var showChatters by androidx.compose.runtime.saveable.rememberSaveable(streamerSlug) { mutableStateOf(false) }
     val community: ChatCommunityViewModel = androidx.lifecycle.viewmodel.compose.viewModel(key = "community-$streamerSlug")
     val activeChatters by community.chatters.collectAsStateWithLifecycle()
@@ -477,7 +480,9 @@ fun ChatView(
                 Text(stringResource(R.string.chat_high_traffic),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp))
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
+                        // Floating composer buttons sit over the bottom edge of the chat.
+                        .padding(bottom = if (floatingComposer) ChatOverlayButtonInset else 0.dp))
             }
         }
     }
@@ -492,6 +497,7 @@ fun ChatView(
                     awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     touchingChat = true
                     headerVisible = true
+                    latestChromeTouch?.invoke(true)
                     try {
                         do {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -499,14 +505,16 @@ fun ChatView(
                     } finally {
                         touchingChat = false
                         chatInteraction++
+                        latestChromeTouch?.invoke(false)
                     }
                 }
             } else Modifier)
     ) {
         AnimatedVisibility(
-            visible = headerVisible,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut()
+            visible = headerShown,
+            // Same timing as the channel header so both move together on phones.
+            enter = expandVertically(tween(300)) + fadeIn(tween(300)),
+            exit = shrinkVertically(tween(300)) + fadeOut(tween(300))
         ) {
             Column {
                 ChatHeader(
@@ -923,16 +931,31 @@ internal fun ChatRestoreOverlay(
     ) { content() }
 }
 
+/** Space the floating chat buttons take at the bottom of the chat: 36dp button plus its 6dp offset and a gap. */
+internal val ChatOverlayButtonInset = 46.dp
+
 @Composable
-internal fun ChatRestoreButton(@DrawableRes icon: Int, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun ChatOverlaySurface(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit
+) {
     Surface(
         onClick = onClick,
         enabled = enabled,
+        modifier = modifier,
         shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shadowElevation = 4.dp
-    ) {
+        shadowElevation = 4.dp,
+        content = content
+    )
+}
+
+@Composable
+internal fun ChatRestoreButton(@DrawableRes icon: Int, label: String, enabled: Boolean = true, onClick: () -> Unit) {
+    ChatOverlaySurface(onClick = onClick, enabled = enabled) {
         Icon(
             painter = painterResource(icon),
             contentDescription = label,

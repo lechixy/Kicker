@@ -1419,7 +1419,7 @@ private fun PlayerSurface(
                 onToggleTheater = host::toggleTheaterMode,
                 onMinimize = onMinimize,
                 onClose = onClose,
-                onControlsVisibilityChanged = { host.isControlsVisible = it },
+                onControlsVisibilityChanged = host::updateControlsVisibility,
                 modifier = Modifier.fillMaxSize()
             )
         } else {
