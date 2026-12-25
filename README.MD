@@ -27,6 +27,11 @@
   <a href="#contributing">Contribute</a>
 </p>
 
+<p align="center">
+  <a href=".github/assets/demo.mp4"><img width="90%" alt="Kicker showing categories, a live stream with chat, and the mini player on a tablet" src=".github/assets/demo.webp"></a><br>
+  <sub>Tap for the full video.</sub>
+</p>
+
 ## Why Kicker?
 
 Kicker was created to address the stuttering, lag, excessive device heating, and instability experienced with the official Kick Android app. The goal is a smoother, more dependable viewing experience with a native interface and controls that feel at home on Android. Performance and battery use still depend on your device, stream quality, and network.

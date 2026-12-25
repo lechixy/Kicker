@@ -28,6 +28,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -85,6 +86,8 @@ fun ReleaseDialog(request: ReleaseDialogRequest, onDismiss: () -> Unit) {
                     date?.let { label ->
                         Surface(
                             shape = AssistChipDefaults.shape,
+                            color = Color.Transparent,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             border = AssistChipDefaults.assistChipBorder(enabled = true),
                         ) {
                             Row(
@@ -96,6 +99,7 @@ fun ReleaseDialog(request: ReleaseDialogRequest, onDismiss: () -> Unit) {
                                     painterResource(R.drawable.calendar_month_24dp_e3e3e3_fill1_wght400_grad0_opsz24),
                                     contentDescription = null,
                                     modifier = Modifier.size(AssistChipDefaults.IconSize),
+                                    tint = MaterialTheme.colorScheme.primary,
                                 )
                                 Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
                             }
