@@ -6,7 +6,6 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lechixy.kick.components.PredictiveAlertDialog
 import com.lechixy.kick.R
 import com.lechixy.kick.data.settings.local.SettingsBackupManager
 import com.lechixy.kick.data.settings.local.SettingsBackupManager.StartupBackup
@@ -173,7 +173,7 @@ internal fun SettingsBackupHost(
                 finishStartupRestore()
             }
         }
-        AlertDialog(
+        PredictiveAlertDialog(
             onDismissRequest = skip,
             title = { Text(stringResource(R.string.settings_backup_restore_title)) },
             text = {
@@ -202,7 +202,7 @@ internal fun SettingsBackupHost(
     }
 
     if (choosingLocation) {
-        AlertDialog(
+        PredictiveAlertDialog(
             onDismissRequest = { choosingLocation = false },
             title = { Text(stringResource(R.string.settings_backup_location)) },
             text = { Text(stringResource(R.string.settings_backup_location_message, backup.fileName)) },

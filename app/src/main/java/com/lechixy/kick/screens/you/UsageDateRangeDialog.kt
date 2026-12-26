@@ -11,6 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.lechixy.kick.components.dialogColor
+import com.lechixy.kick.components.dialogOutline
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.foundation.border
 import com.lechixy.kick.R
 
 // Material date selection represents calendar dates at UTC midnight.
@@ -25,8 +29,13 @@ internal fun UsageDateRangeDialog(initial: LongRange?, onDismiss: () -> Unit, on
     )
     val start = state.selectedStartDateMillis
     val end = state.selectedEndDateMillis
+    val colors = DatePickerDefaults.colors(containerColor = dialogColor())
+    val shape = DatePickerDefaults.shape
     DatePickerDialog(
         onDismissRequest = onDismiss,
+        modifier = dialogOutline()?.let { Modifier.border(it, shape) } ?: Modifier,
+        shape = shape,
+        colors = colors,
         confirmButton = {
             TextButton(enabled = start != null && end != null, onClick = {
                 if (start != null && end != null) onApply((start / UTC_DAY_MILLIS)..(end / UTC_DAY_MILLIS))
@@ -34,6 +43,6 @@ internal fun UsageDateRangeDialog(initial: LongRange?, onDismiss: () -> Unit, on
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) } },
     ) {
-        DateRangePicker(state, modifier = Modifier.heightIn(max = 460.dp), showModeToggle = true)
+        DateRangePicker(state, modifier = Modifier.heightIn(max = 460.dp), showModeToggle = true, colors = colors)
     }
 }

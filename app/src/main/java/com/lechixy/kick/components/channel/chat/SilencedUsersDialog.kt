@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.lechixy.kick.components.DialogSurface
 import com.lechixy.kick.R
 import com.lechixy.kick.components.ContentState
 import com.lechixy.kick.components.PredictiveDialog
@@ -67,7 +68,7 @@ internal fun SilencedUsersDialog(
     }
 
     PredictiveDialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+        DialogSurface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.chat_silenced_users), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)

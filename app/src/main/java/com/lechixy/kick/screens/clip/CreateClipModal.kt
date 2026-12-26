@@ -70,6 +70,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.lechixy.kick.components.DialogSurface
 import com.lechixy.kick.R
 import com.lechixy.kick.data.account.AccountGraph
 import com.lechixy.kick.data.account.model.AccountProfile
@@ -130,7 +131,7 @@ internal fun CreateClipModal(
             Box(Modifier.matchParentSize().pointerInput(state.isPublishing, onDismiss) {
                 detectTapGestures { if (!state.isPublishing) onDismiss() }
             })
-            Surface(
+            DialogSurface(
                 modifier = modifier.widthIn(max = if (useColumns) 780.dp else 500.dp).fillMaxWidth(),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 shape = RoundedCornerShape(16.dp),

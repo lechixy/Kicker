@@ -256,7 +256,7 @@ private fun RecordingDownloadPanel(
     PredictiveDialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val fullScreen = maxWidth < 480.dp || maxHeight < 440.dp
-            val color = MaterialTheme.colorScheme.surfaceContainerLow
+            val color = dialogColor(MaterialTheme.colorScheme.surfaceContainerLow)
             val backdrop = if (fullScreen) Modifier.background(color) else Modifier
             val margin = if (fullScreen) Modifier else Modifier.padding(16.dp)
             BoxWithConstraints(
@@ -268,11 +268,12 @@ private fun RecordingDownloadPanel(
                 if (!fullScreen) {
                     Box(Modifier.matchParentSize().pointerInput(onDismiss) { detectTapGestures { onDismiss() } })
                 }
-                Surface(
+                DialogSurface(
                     if (fullScreen) Modifier.fillMaxSize()
                     else Modifier.widthIn(max = if (columns) 860.dp else 520.dp).fillMaxWidth(),
                     shape = if (fullScreen) RectangleShape else MaterialTheme.shapes.extraLarge,
                     color = color,
+                    outlined = !fullScreen,
                 ) {
                     Box(contentAlignment = Alignment.TopCenter) {
                         val contentScroll = if (shortWindow) Modifier.verticalScroll(rememberScrollState()) else Modifier

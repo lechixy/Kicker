@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
+import com.lechixy.kick.components.DialogSurface
 import com.lechixy.kick.R
 import com.lechixy.kick.components.LocalContentNavigation
 import com.lechixy.kick.components.channel.ExpandableProfilePhoto
@@ -84,7 +85,7 @@ internal fun ChatIdentityDialog(
         ChatTextParser.resolveBadges(pending, subscriberBadges, context = context).take(4)
     }
     com.lechixy.kick.components.PredictiveDialog(onDismissRequest = dismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 640.dp).dialogEntrance(),
+        DialogSurface(Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 640.dp).dialogEntrance(),
             shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(

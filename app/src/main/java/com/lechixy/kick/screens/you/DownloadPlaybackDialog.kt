@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import com.lechixy.kick.components.DialogSurface
 import com.lechixy.kick.R
 import com.lechixy.kick.components.PredictiveDialog
 import com.lechixy.kick.data.player.local.RecordingDownload
@@ -93,7 +93,7 @@ internal fun DownloadPlaybackDialog(recording: RecordingDownload, onDismiss: () 
         }
     }
     PredictiveDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.padding(16.dp).widthIn(max = 840.dp).fillMaxWidth(), shape = MaterialTheme.shapes.large) {
+        DialogSurface(Modifier.padding(16.dp).widthIn(max = 840.dp).fillMaxWidth(), MaterialTheme.shapes.large, MaterialTheme.colorScheme.surface) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(recording.name, style = MaterialTheme.typography.titleMedium)
                 AndroidView(

@@ -104,6 +104,7 @@ import com.lechixy.kick.data.channel.model.SubscriberBadge
 import com.lechixy.kick.data.chat.model.ChatCelebration
 import com.lechixy.kick.data.chat.model.ChatMessage
 import android.os.SystemClock
+import com.lechixy.kick.components.dialogColor
 import com.lechixy.kick.data.channel.model.KickGoalDto
 import com.lechixy.kick.data.chat.model.ChatWebSocketEvent
 import com.lechixy.kick.data.chat.model.TimedChatEvent
@@ -540,7 +541,7 @@ fun ChatView(
                 sheetState = sheetState,
                 sheetMaxWidth = 640.dp,
                 dragHandle = { BottomSheetDefaults.DragHandle() },
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                containerColor = dialogColor(MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
                 Column(
                     modifier = Modifier

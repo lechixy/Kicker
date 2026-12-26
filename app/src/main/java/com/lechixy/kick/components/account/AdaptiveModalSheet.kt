@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -46,6 +45,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.lechixy.kick.components.DialogSurface
+import com.lechixy.kick.components.dialogColor
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.surfaceColorAtElevation
 import com.lechixy.kick.components.predictiveDialogTransform
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -55,7 +58,7 @@ import kotlinx.coroutines.flow.first
 internal fun AdaptiveModalSheet(onDismiss: () -> Unit, sheetWidth: Dp = 420.dp, content: @Composable (() -> Unit) -> Unit) {
     val width = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
     if (width < 600.dp) {
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))) {
+        ModalBottomSheet(onDismissRequest = onDismiss, containerColor = dialogColor(BottomSheetDefaults.ContainerColor), sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))) {
             content(onDismiss)
         }
     } else {
@@ -90,10 +93,10 @@ internal fun AdaptiveModalSheet(onDismiss: () -> Unit, sheetWidth: Dp = 420.dp, 
                 sheetTransition.AnimatedVisibility(visible = { it }, modifier = Modifier.align(Alignment.CenterEnd),
                     enter = slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = 420f)) { it } + fadeIn(),
                     exit = slideOutHorizontally(tween(220, easing = FastOutSlowInEasing)) { it } + fadeOut(tween(220))) {
-                    Surface(modifier = Modifier.width(sheetWidth).fillMaxHeight().predictiveDialogTransform()
+                    DialogSurface(modifier = Modifier.width(sheetWidth).fillMaxHeight().predictiveDialogTransform()
                         .pointerInput(Unit) { detectTapGestures {} },
                         shape = RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp),
-                        color = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
+                        color = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)) {
                         Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
                             content(close)
                         }

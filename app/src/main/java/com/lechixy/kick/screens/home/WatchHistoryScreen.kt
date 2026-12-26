@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +26,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lechixy.kick.components.PredictiveAlertDialog
 import com.lechixy.kick.R
 import com.lechixy.kick.components.ContentGrid
 import com.lechixy.kick.components.ContentPageHeader
@@ -90,7 +90,7 @@ internal fun WatchHistoryScreen(viewModel: HomeViewModel, onBack: () -> Unit) {
     }
 
     if (confirmClear) {
-        AlertDialog(
+        PredictiveAlertDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text(stringResource(R.string.home_clear_history)) },
             text = { Text(stringResource(R.string.home_clear_history_message)) },

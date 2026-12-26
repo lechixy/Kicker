@@ -1535,7 +1535,7 @@ fun KickPlayerView(
                 sheetState = sheetState,
                 sheetMaxWidth = 640.dp,
                 dragHandle = { BottomSheetDefaults.DragHandle() },
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                containerColor = dialogColor(MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
                 Column(
                     modifier = Modifier

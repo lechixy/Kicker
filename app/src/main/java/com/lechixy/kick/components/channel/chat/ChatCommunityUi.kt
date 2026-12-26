@@ -74,6 +74,7 @@ import coil3.gif.AnimatedImageDecoder
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.lechixy.kick.components.dialogColor
 import com.lechixy.kick.R
 import com.lechixy.kick.components.StreakBatteryAnimation
 import com.lechixy.kick.data.chat.model.ActiveChatter
@@ -182,7 +183,7 @@ internal fun LevelAvatarAnimation(level: Int?, modifier: Modifier = Modifier) {
 @Composable
 internal fun KickUserProfileDialog(state: UserProfileCardUiState, onClose: () -> Unit, onFollow: () -> Unit, onMute: () -> Unit, onChannelClick: () -> Unit = {}) {
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)),
-        sheetMaxWidth = 440.dp, containerColor = Color(0xFF131517), dragHandle = null) {
+        sheetMaxWidth = 440.dp, containerColor = dialogColor(Color(0xFF131517)), dragHandle = null) {
         KickUserProfileCard(state, onFollow, onMute, Modifier.navigationBarsPadding(), onChannelClick)
     }
 }
@@ -197,7 +198,7 @@ fun KickUserProfileCard(
 ) {
     val tier = KickLevelTier.fromLevel(uiState.level ?: 20)
     val accent = tier.accentColor
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = Color(0xFF131517), contentColor = Color.White) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = dialogColor(Color(0xFF131517)), contentColor = Color.White) {
         Box {
             if (uiState.level != null) AsyncImage(tier.backgroundDottedUrl, null,
                 Modifier.matchParentSize(), contentScale = ContentScale.Crop, alpha = .4f)

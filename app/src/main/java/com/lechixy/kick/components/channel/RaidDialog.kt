@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.lechixy.kick.components.DialogSurface
 import com.lechixy.kick.R
 import com.lechixy.kick.components.StreamCard
 import com.lechixy.kick.data.chat.model.ChannelRaid
@@ -57,7 +58,7 @@ internal fun RaidDialog(
         catch (_: Exception) { /* Keep the event's preview when metadata is unavailable. */ }
     }
     com.lechixy.kick.components.PredictiveDialog(onDismissRequest = stay, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(),
+        DialogSurface(Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth(),
             shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(stringResource(R.string.raid_title, sourceName), style = MaterialTheme.typography.titleMedium,

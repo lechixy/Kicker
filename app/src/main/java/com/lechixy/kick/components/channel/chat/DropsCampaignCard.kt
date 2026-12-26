@@ -34,6 +34,7 @@ import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.lechixy.kick.components.DialogSurface
 import com.lechixy.kick.R
 import com.lechixy.kick.components.PredictiveDialog
 import com.lechixy.kick.components.dialogEntrance
@@ -232,7 +233,7 @@ internal fun DropsCampaignDialog(
             ?.rewards?.firstOrNull { it.id == rewardId }
     }
     PredictiveDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 640.dp).dialogEntrance(),
+        DialogSurface(Modifier.padding(16.dp).widthIn(max = 560.dp).fillMaxWidth().heightIn(max = 640.dp).dialogEntrance(),
             shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.drops_and_rewards), style = MaterialTheme.typography.titleMedium)
@@ -248,7 +249,7 @@ internal fun DropsCampaignDialog(
     if (selectedReward != null) {
         val formatter = NumberFormat.getPercentInstance(LocalConfiguration.current.locales[0])
         PredictiveDialog(onDismissRequest = { selection = null }) {
-            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+            DialogSurface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(selectedReward.name, style = MaterialTheme.typography.titleMedium)
                     Text(if (selectedReward.isUnlocked) stringResource(R.string.drops_unlocked)

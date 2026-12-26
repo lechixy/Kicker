@@ -3,11 +3,14 @@ package com.lechixy.kick.components
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -64,6 +67,26 @@ internal fun PredictiveDialog(
     }
 }
 
+/** Pure black on the AMOLED theme, whose surface is the only one that is; [color] on the others. */
+@Composable
+internal fun dialogColor(color: Color = AlertDialogDefaults.containerColor): Color =
+    if (MaterialTheme.colorScheme.surface == Color.Black) Color.Black else color
+
+/** On the AMOLED theme an outline tells a dialog from the black page behind it; the others need none. */
+@Composable
+internal fun dialogOutline(): BorderStroke? =
+    if (MaterialTheme.colorScheme.surface == Color.Black) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
+
+/** What every dialog stands on. One that fills the screen is not [outlined]. */
+@Composable
+internal fun DialogSurface(
+    modifier: Modifier = Modifier,
+    shape: Shape = AlertDialogDefaults.shape,
+    color: Color = AlertDialogDefaults.containerColor,
+    outlined: Boolean = true,
+    content: @Composable () -> Unit,
+) = Surface(modifier, shape, dialogColor(color), MaterialTheme.colorScheme.onSurface, border = if (outlined) dialogOutline() else null, content = content)
+
 @Composable
 internal fun PredictiveAlertDialog(
     onDismissRequest: () -> Unit,
@@ -74,9 +97,7 @@ internal fun PredictiveAlertDialog(
     icon: (@Composable () -> Unit)? = null,
 ) {
     PredictiveDialog(onDismissRequest, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.padding(24.dp).widthIn(min = 280.dp, max = 560.dp).fillMaxWidth(),
-            shape = AlertDialogDefaults.shape, color = AlertDialogDefaults.containerColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation) {
+        DialogSurface(Modifier.padding(24.dp).widthIn(min = 280.dp, max = 560.dp).fillMaxWidth()) {
             Column(Modifier.padding(24.dp)) {
                 if (icon != null) {
                     Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp)) { icon() }

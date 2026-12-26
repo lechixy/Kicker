@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +63,7 @@ import com.lechixy.kick.service.player.PlaybackMemoryMonitor
 import com.lechixy.kick.service.player.setPlaybackUsageChannel
 import com.lechixy.kick.service.player.trackUsage
 import androidx.core.net.toUri
+import com.lechixy.kick.components.DialogSurface
 import kotlinx.coroutines.delay
 
 @Composable
@@ -120,12 +120,13 @@ internal fun ClipPlayerDialog(
             if (floating) {
                 Box(Modifier.matchParentSize().pointerInput(onClose) { detectTapGestures { onClose() } })
             }
-            Surface(
+            DialogSurface(
                 modifier = if (floating) {
                     Modifier.widthIn(max = 1120.dp).heightIn(max = 760.dp).fillMaxWidth(.94f).fillMaxHeight(.90f)
                 } else Modifier.fillMaxSize(),
                 shape = RoundedCornerShape(if (floating) 20.dp else 0.dp),
                 color = MaterialTheme.colorScheme.surfaceContainer,
+                outlined = floating,
             ) {
                 ClipPlayerScreen(
                     uiState = state,

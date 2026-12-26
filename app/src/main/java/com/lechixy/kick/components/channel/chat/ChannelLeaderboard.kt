@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.window.DialogProperties
+import com.lechixy.kick.components.DialogSurface
 import com.lechixy.kick.R
 import com.lechixy.kick.components.PredictiveDialog
 import com.lechixy.kick.components.SkeletonBlock
@@ -206,7 +207,7 @@ internal fun ChannelLeaderboardDialog(
     onDismiss: () -> Unit,
 ) {
     PredictiveDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(
+        DialogSurface(
             Modifier.padding(16.dp).widthIn(max = 520.dp).fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surfaceContainer,

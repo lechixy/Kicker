@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,6 +26,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.lechixy.kick.components.DialogSurface
 import com.lechixy.kick.R
 import com.lechixy.kick.components.PredictiveDialog
 import com.lechixy.kick.components.settings.SettingAction
@@ -223,7 +223,7 @@ internal fun FullscreenChatPositionSetting(enabled: Boolean) {
     if (editing) {
         val preferences = rememberFullscreenChatPreferences()
         PredictiveDialog(onDismissRequest = { editing = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(Modifier.widthIn(max = 720.dp).fillMaxWidth(.94f), shape = MaterialTheme.shapes.large) {
+            DialogSurface(Modifier.widthIn(max = 720.dp).fillMaxWidth(.94f), MaterialTheme.shapes.large, MaterialTheme.colorScheme.surface) {
                 Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(MaterialTheme.colorScheme.surfaceContainer)) {
                     FullscreenChatOverlay(
                         host = null,
