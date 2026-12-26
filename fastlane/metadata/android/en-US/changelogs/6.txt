@@ -1,0 +1,1 @@
+On phones, the channel info and chat header now show and hide together, whether you tap the player or touch chat. Dialogs and sheets are pure black on the AMOLED theme. The busy chat notice is no longer covered by the floating buttons, and your channel points are easier to read over chat.

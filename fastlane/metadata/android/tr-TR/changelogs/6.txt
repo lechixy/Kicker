@@ -1,0 +1,1 @@
+Telefonda kanal bilgisi ve sohbet başlığı artık birlikte açılıp kapanıyor; oynatıcıya da sohbete de dokunsan aynı. AMOLED temada pencereler ve alt paneller tam siyah. Sohbet yoğunluğu uyarısı artık yüzen düğmelerin altında kalmıyor, kanal puanların da sohbetin üstünde daha rahat okunuyor.
