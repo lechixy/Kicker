@@ -1,0 +1,1 @@
+The dark theme is now neutral and nearly black, close to Kick's new look. Going back turns the page into a card that follows your finger smoothly, even on a quick swipe, and dialogs and the player move more smoothly too. The top bar is slimmer, and the About page thanks the people who helped.
