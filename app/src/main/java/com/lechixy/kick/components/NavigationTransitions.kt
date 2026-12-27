@@ -1,5 +1,7 @@
 package com.lechixy.kick.components
 
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -32,3 +34,7 @@ internal fun navigationDestinationSelected(route: String?, activeChannelSlug: St
         "category" -> destination == "browse"
         else -> section == destination
     }
+
+/** With the back gesture the pages move themselves, see [BackPage]; the host only keeps both until they are done. */
+internal fun backEnter(): EnterTransition = EnterTransition.None
+internal fun backExit(): ExitTransition = fadeOut(tween(BACK_MS), targetAlpha = 1f)

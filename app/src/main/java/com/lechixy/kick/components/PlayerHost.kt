@@ -247,15 +247,11 @@ fun PlayerHost(
             (!returnsToPortrait && phoneRotation == null && !frameT.isRunning)
         try {
             if (movesFrame) frameT.stop()
-            events.collect { event ->
-                backProgress = event.progress
-                backEdge = event.swipeEdge
+            events.follow(onStart = { backEdge = it.swipeEdge }) { progress ->
+                backProgress = progress
                 if (movesFrame) {
-                    if (mode == PlayerMode.Fullscreen) frameT.snapTo(1f - event.progress)
-                    else {
-                        frameT.snapTo(-event.progress)
-                        pageAlpha = 1f - event.progress
-                    }
+                    launch { frameT.snapTo(if (mode == PlayerMode.Fullscreen) 1f - progress else -progress) }
+                    if (mode != PlayerMode.Fullscreen) pageAlpha = 1f - progress
                 }
             }
             if (mode == PlayerMode.Fullscreen) host.setFullscreen(false) else host.minimize()
@@ -267,7 +263,10 @@ fun PlayerHost(
                     launch { animate(backProgress, 0f, animationSpec = tween(200)) { v, _ -> backProgress = v } }
                 }
             }
-        } finally { backProgress = 0f }
+            backProgress = 0f
+        }
+        // Once let go, the page straightens while it moves on.
+        animate(backProgress, 0f, animationSpec = tween(200)) { value, _ -> backProgress = value }
     }
     val loaded = host.channel
     val playerVisible =

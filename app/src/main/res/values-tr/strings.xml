@@ -120,4 +120,13 @@
     <string name="player_detect_colored_bars_description">Kırpma ve ortam ışığı için düz renkli şeritleri de algıla</string>
     <string name="settings_backup_account_title">Kick oturumunuz bu cihazda kalır</string>
     <string name="settings_backup_account_description">Kick giriş bilgileriniz ve oturumunuz asla yedeklenmez. Çıkış yapınca, uygulama verilerini temizleyince veya uygulamayı kaldırınca kayıtlı oturum silinir. Yeniden kurduğunuzda, cihaz değiştirdiğinizde veya oturumunuzun süresi dolduğunda tekrar giriş yapın</string>
+    <string name="star_card_title">Kicker’ı beğendin mi?</string>
+    <string name="star_card_text">GitHub’da bir yıldız bırak, bana çok destek olur.</string>
+    <string name="star_give">Yıldız ver</string>
+    <string name="star_dialog_title">Kicker hoşuna gitti mi?</string>
+    <string name="star_dialog_text">Ücretsiz ve açık kaynak. Beğendiysen GitHub’da bir yıldız bırakman yeter.</string>
+    <string name="star_close">Kapat</string>
+    <string name="settings_thanks">Teşekkürler</string>
+    <string name="settings_thanks_ahmet">Uygulama testleri, fikirleri ve bulduğu hatalar için</string>
+    <string name="settings_thanks_omer">Kicker ismini yaşattığı ve GitHub changes kanalını takip ettiği için</string>
 </resources>

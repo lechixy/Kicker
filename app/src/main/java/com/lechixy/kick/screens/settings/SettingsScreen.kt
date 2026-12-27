@@ -1,5 +1,6 @@
 package com.lechixy.kick.screens.settings
 
+import com.lechixy.kick.components.StarCard
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -155,6 +156,13 @@ internal fun SettingsAboutPage(
     var selected by remember { mutableStateOf<GitHubRelease?>(null) }
     val aboutContent: LazyListScope.() -> Unit = {
         item("about-summary") { AboutSummary(state.latestPublicationTime) }
+        item("about-star") {
+            val settings = LocalSettingsRepository.current
+            val scope = rememberCoroutineScope()
+            // Whoever goes there from here is not asked again.
+            StarCard { scope.launch { settings.set(SettingsKeys.STAR_ASKED, true) } }
+        }
+        thanks()
         releaseNotes(state, onRetry) { selected = it }
     }
     if (overviewContent == null) {

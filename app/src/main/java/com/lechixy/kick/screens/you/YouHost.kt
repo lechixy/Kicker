@@ -1,5 +1,10 @@
 package com.lechixy.kick.screens.you
 
+import androidx.compose.ui.draw.clipToBounds
+import com.lechixy.kick.components.backExit
+import com.lechixy.kick.components.backEnter
+import com.lechixy.kick.components.PageBackMotion
+import com.lechixy.kick.components.BackPage
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -76,25 +81,29 @@ internal fun YouHost(onExit: () -> Unit, onChannelClick: (String) -> Unit, initi
                 }
                 VerticalDivider()
             }
-            NavHost(
-                navController = nav,
-                startDestination = initialPage.name,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                enterTransition = { navigationEnter(initialState.destination.route, targetState.destination.route) },
-                exitTransition = { navigationExit(initialState.destination.route, targetState.destination.route) },
-                popEnterTransition = { navigationPopEnter(initialState.destination.route, targetState.destination.route) },
-                popExitTransition = { navigationPopExit(initialState.destination.route, targetState.destination.route) },
-            ) {
-                composable(YouPage.OVERVIEW.name) {
-                    YouScreen(openChannel, open, showAccountInOverview, watch, data, selectPeriod)
+            PageBackMotion(nav) {
+                NavHost(
+                    navController = nav,
+                    startDestination = initialPage.name,
+                    modifier = Modifier.weight(1f).fillMaxHeight().clipToBounds(),
+                    enterTransition = { navigationEnter(initialState.destination.route, targetState.destination.route) },
+                    exitTransition = { navigationExit(initialState.destination.route, targetState.destination.route) },
+                    popEnterTransition = { navigationPopEnter(initialState.destination.route, targetState.destination.route) },
+                    popExitTransition = { navigationPopExit(initialState.destination.route, targetState.destination.route) },
+                    predictivePopEnterTransition = { _ -> backEnter() },
+                    predictivePopExitTransition = { _ -> backExit() },
+                ) {
+                    composable(YouPage.OVERVIEW.name) { BackPage {
+                        YouScreen(openChannel, open, showAccountInOverview, watch, data, selectPeriod)
+                    } }
+                    composable(YouPage.WATCH_TIME.name) { BackPage {
+                        UsageScreen(watch, selectPeriod, hasHistory, back, openChannel)
+                    } }
+                    composable(YouPage.DATA_USAGE.name) { BackPage {
+                        UsageScreen(data, selectPeriod, hasHistory, back, openChannel)
+                    } }
+                    composable(YouPage.DOWNLOADS.name) { BackPage { DownloadsScreen(onBack = back) } }
                 }
-                composable(YouPage.WATCH_TIME.name) {
-                    UsageScreen(watch, selectPeriod, hasHistory, back, openChannel)
-                }
-                composable(YouPage.DATA_USAGE.name) {
-                    UsageScreen(data, selectPeriod, hasHistory, back, openChannel)
-                }
-                composable(YouPage.DOWNLOADS.name) { DownloadsScreen(onBack = back) }
             }
         }
     }

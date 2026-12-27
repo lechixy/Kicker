@@ -69,7 +69,8 @@ class NavigationUpdatesUiTest {
         compose.runOnIdle { dispatcher.dispatchOnBackStarted(BackEventCompat(0f, 200f, 0f, BackEventCompat.EDGE_LEFT)) }
         compose.mainClock.advanceTimeByFrame()
         compose.runOnIdle { dispatcher.dispatchOnBackProgressed(BackEventCompat(200f, 200f, progress, BackEventCompat.EDGE_LEFT)) }
-        compose.mainClock.advanceTimeByFrame()
+        // The panel follows the finger with a spring, not at once.
+        compose.mainClock.advanceTimeBy(300)
     }
     @Test fun predictiveDialogUsesItsOwnDispatcherAndRestoresAfterCancel() {
         var dispatcher: OnBackPressedDispatcher? = null

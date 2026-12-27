@@ -46,7 +46,7 @@ fun HomeTopBar(
         TopBarSearchField(onClick = onSearchClick ?: { navigation.search("") })
     }) else null
     Row(
-        modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
     ) {
         Box(if (center == null) Modifier.weight(1f) else Modifier.width(brandWidth)) {

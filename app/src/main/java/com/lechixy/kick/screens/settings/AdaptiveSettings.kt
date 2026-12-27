@@ -1,5 +1,14 @@
 package com.lechixy.kick.screens.settings
 
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.height
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import com.lechixy.kick.components.backExit
+import com.lechixy.kick.components.backEnter
+import com.lechixy.kick.components.PageBackMotion
+import com.lechixy.kick.components.BackPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -57,6 +66,9 @@ internal val LocalSettingsSplitPane = staticCompositionLocalOf { false }
 
 private const val OVERVIEW = "settings-overview"
 private const val SEARCH = "settings-search"
+
+/** Room for the search field above the pages of a narrow window. */
+private val SearchFieldHeight = 72.dp
 
 @Composable
 internal fun SettingsHost(
@@ -131,39 +143,45 @@ internal fun SettingsHost(
                 }
                 VerticalDivider()
             }
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                if (!wide && (overview || searching)) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                        Box(Modifier.widthIn(max = SettingsContentWidth).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                            SettingsSearchField(if (searching) query else "", updateQuery) { keyboard?.hide() }
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                CompositionLocalProvider(LocalSettingsSplitPane provides wide) {
+                    PageBackMotion(nav) {
+                        NavHost(
+                            navController = nav,
+                            startDestination = start,
+                            modifier = Modifier.fillMaxSize().clipToBounds(),
+                            enterTransition = { navigationEnter(initialState.destination.route, targetState.destination.route) },
+                            exitTransition = { navigationExit(initialState.destination.route, targetState.destination.route) },
+                            popEnterTransition = { navigationPopEnter(initialState.destination.route, targetState.destination.route) },
+                            popExitTransition = { navigationPopExit(initialState.destination.route, targetState.destination.route) },
+                            predictivePopEnterTransition = { _ -> backEnter() },
+                            predictivePopExitTransition = { _ -> backExit() },
+                        ) {
+                            composable(OVERVIEW) { BackPage {
+                                if (paneIsWide) SettingsAboutScreen(releaseViewModel, currentBack)
+                                else Box(Modifier.padding(top = SearchFieldHeight)) { SettingsOverview(visibleDestinations, selectSection, releaseViewModel, currentBack) }
+                            } }
+                            composable(SEARCH) { BackPage {
+                                Box(Modifier.padding(top = if (paneIsWide) 0.dp else SearchFieldHeight)) { SettingsSearchScreen(query, developerUnlocked, currentBack) { selectSection(SettingsDestinations.ABOUT) } }
+                            } }
+                            SettingsDestinations.entries.forEach { section ->
+                                composable(section.name) { BackPage {
+                                    when (section) {
+                                        SettingsDestinations.ABOUT -> SettingsAboutScreen(releaseViewModel, currentBack)
+                                        SettingsDestinations.DEVELOPER -> showDeveloper(currentBack)
+                                        else -> SettingsCategoryScreen(section, currentBack)
+                                    }
+                                } }
+                            }
                         }
                     }
                 }
-                CompositionLocalProvider(LocalSettingsSplitPane provides wide) {
-                    NavHost(
-                        navController = nav,
-                        startDestination = start,
-                        modifier = Modifier.weight(1f),
-                        enterTransition = { navigationEnter(initialState.destination.route, targetState.destination.route) },
-                        exitTransition = { navigationExit(initialState.destination.route, targetState.destination.route) },
-                        popEnterTransition = { navigationPopEnter(initialState.destination.route, targetState.destination.route) },
-                        popExitTransition = { navigationPopExit(initialState.destination.route, targetState.destination.route) },
-                    ) {
-                        composable(OVERVIEW) {
-                            if (paneIsWide) SettingsAboutScreen(releaseViewModel, currentBack)
-                            else SettingsOverview(visibleDestinations, selectSection, releaseViewModel, currentBack)
-                        }
-                        composable(SEARCH) {
-                            SettingsSearchScreen(query, developerUnlocked, currentBack) { selectSection(SettingsDestinations.ABOUT) }
-                        }
-                        SettingsDestinations.entries.forEach { section ->
-                            composable(section.name) {
-                                when (section) {
-                                    SettingsDestinations.ABOUT -> SettingsAboutScreen(releaseViewModel, currentBack)
-                                    SettingsDestinations.DEVELOPER -> showDeveloper(currentBack)
-                                    else -> SettingsCategoryScreen(section, currentBack)
-                                }
-                            }
+                // Over the pages that leave room for it, so a page that opens or closes is not pushed down by it.
+                // It waits until the page that closes is out of its way.
+                androidx.compose.animation.AnimatedVisibility(!wide && (overview || searching), enter = fadeIn(tween(200, delayMillis = 260)), exit = fadeOut(tween(150))) {
+                    Box(Modifier.fillMaxWidth().height(SearchFieldHeight), contentAlignment = Alignment.Center) {
+                        Box(Modifier.widthIn(max = SettingsContentWidth).fillMaxWidth().padding(horizontal = 16.dp)) {
+                            SettingsSearchField(if (searching) query else "", updateQuery) { keyboard?.hide() }
                         }
                     }
                 }

@@ -84,7 +84,7 @@ internal fun AdaptiveModalSheet(onDismiss: () -> Unit, sheetWidth: Dp = 420.dp, 
                 window?.setWindowAnimations(0)
             }
             Box(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = scrimAlpha * (1f - com.lechixy.kick.components.LocalDialogBackProgress.current * .6f)))
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = scrimAlpha * (1f - com.lechixy.kick.components.LocalDialogBackProgress.current)))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,

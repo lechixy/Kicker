@@ -123,4 +123,13 @@
     <string name="player_detect_colored_bars_description">Include solid-color bars when cropping or blocking ambient light</string>
     <string name="settings_backup_account_title">Kick sign-in stays on this device</string>
     <string name="settings_backup_account_description">Kick login details and sessions are never backed up. Signing out, clearing app data, or uninstalling removes the saved session. Sign in again after reinstalling, switching devices, or if your session expires</string>
+    <string name="star_card_title">Enjoying Kicker?</string>
+    <string name="star_card_text">Leave a star on GitHub, it helps me a lot.</string>
+    <string name="star_give">Give a star</string>
+    <string name="star_dialog_title">Do you like Kicker?</string>
+    <string name="star_dialog_text">It is free and open source. If you like it, a star on GitHub is all it takes.</string>
+    <string name="star_close">Close</string>
+    <string name="settings_thanks">Thanks to</string>
+    <string name="settings_thanks_ahmet">For testing the app, for the ideas and for the bugs found</string>
+    <string name="settings_thanks_omer">For keeping the Kicker name alive and following the GitHub changes channel</string>
 </resources>

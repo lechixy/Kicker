@@ -19,16 +19,17 @@ import androidx.compose.ui.platform.LocalContext
 
 import com.lechixy.kick.util.findActivity
 
+/** Neutral and nearly black, like Kick itself; only the accents are green. */
 val KickDarkColorScheme: ColorScheme = darkColorScheme(
     primary = KickVoltGreen,
     onPrimary = KickBlack,
-    primaryContainer = Color(0xFF1E5C00),
+    primaryContainer = Color(0xFF123A00),
     onPrimaryContainer = Color(0xFFB8FF94),
     inversePrimary = Color(0xFF2D7A00),
 
     secondary = KickIcedOutCyan,
     onSecondary = KickBlack,
-    secondaryContainer = Color(0xFF004F50),
+    secondaryContainer = Color(0xFF003536),
     onSecondaryContainer = Color(0xFF9CF8F8),
 
     tertiary = Color(0xFFE2C85A),
@@ -36,32 +37,32 @@ val KickDarkColorScheme: ColorScheme = darkColorScheme(
     tertiaryContainer = KickBowelBrown,
     onTertiaryContainer = Color(0xFFF2E3A0),
 
-    background = Color(0xFF0A0C08),
-    onBackground = Color(0xFFE3E8D8),
-    surface = Color(0xFF0A0C08),
-    onSurface = Color(0xFFE3E8D8),
-    surfaceVariant = Color(0xFF2A2E22),
-    onSurfaceVariant = Color(0xFFC5CBB8),
+    background = Color(0xFF060709),
+    onBackground = Color(0xFFE6E8EB),
+    surface = Color(0xFF060709),
+    onSurface = Color(0xFFE6E8EB),
+    surfaceVariant = Color(0xFF1E2125),
+    onSurfaceVariant = Color(0xFFB9BEC6),
     surfaceTint = KickVoltGreen,
-    inverseSurface = Color(0xFFE3E8D8),
-    inverseOnSurface = Color(0xFF2E3228),
+    inverseSurface = Color(0xFFE6E8EB),
+    inverseOnSurface = Color(0xFF23272B),
 
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
 
-    outline = Color(0xFF8E947F),
-    outlineVariant = Color(0xFF44483A),
+    outline = Color(0xFF7F868F),
+    outlineVariant = Color(0xFF2E3237),
     scrim = KickBlack,
 
-    surfaceBright = Color(0xFF2F3329),
-    surfaceDim = Color(0xFF0A0C08),
-    surfaceContainerLowest = Color(0xFF050703),
-    surfaceContainerLow = Color(0xFF12150E),
-    surfaceContainer = Color(0xFF171A12),
-    surfaceContainerHigh = Color(0xFF21251B),
-    surfaceContainerHighest = Color(0xFF2C3025),
+    surfaceBright = Color(0xFF23272B),
+    surfaceDim = Color(0xFF060709),
+    surfaceContainerLowest = Color(0xFF030405),
+    surfaceContainerLow = Color(0xFF0C0E11),
+    surfaceContainer = Color(0xFF0F1114),
+    surfaceContainerHigh = Color(0xFF14171A),
+    surfaceContainerHighest = Color(0xFF1B1E22),
 
     primaryFixed = KickVoltGreen,
     primaryFixedDim = Color(0xFF45D612),

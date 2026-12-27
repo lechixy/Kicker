@@ -71,7 +71,7 @@ fun EmotePickerSheet(
     Surface(modifier.fillMaxWidth().heightIn(max = 300.dp).graphicsLayer {
         scaleX = 1f - .06f * backProgress; scaleY = scaleX
         translationY = size.height * .25f * backProgress
-        alpha = 1f - .3f * backProgress
+        alpha = 1f - backProgress
     }, shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Column {

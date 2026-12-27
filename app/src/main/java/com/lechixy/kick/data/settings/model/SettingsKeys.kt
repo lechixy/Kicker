@@ -34,6 +34,11 @@ object SettingsKeys {
     val IS_FIRST_RUN = SettingKey(booleanPreferencesKey("is_first_run"), true, SettingType.BooleanType, isExportable = false)
     val WELCOME_COMPLETED = SettingKey(booleanPreferencesKey("welcome_completed"), false, SettingType.BooleanType, isExportable = false)
     val LAST_USED_VERSION = SettingKey(stringPreferencesKey("last_used_version"), "", SettingType.StringType, isExportable = false)
+    /** On how many different days the app was opened, counted until it has asked for a star on GitHub. */
+    val STAR_DAYS = SettingKey(intPreferencesKey("star_days"), 0, SettingType.IntType, isExportable = false)
+    /** The last counted day, in days since 1970. */
+    val STAR_LAST_DAY = SettingKey(intPreferencesKey("star_last_day"), 0, SettingType.IntType, isExportable = false)
+    val STAR_ASKED = SettingKey(booleanPreferencesKey("star_asked"), false, SettingType.BooleanType, isExportable = false)
     val NAVIGATION_RAIL_EXPANDED = SettingKey(booleanPreferencesKey("navigation_rail_expanded"), false, SettingType.BooleanType)
     val BLUR_EFFECTS = SettingKey(booleanPreferencesKey("blur_effects"), true, SettingType.BooleanType)
     val DEVELOPER_ENABLED = SettingKey(booleanPreferencesKey("developer_enabled"), false, SettingType.BooleanType, isExportable = false)

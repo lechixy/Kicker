@@ -1,5 +1,9 @@
 package com.lechixy.kick
 
+import com.lechixy.kick.components.backExit
+import com.lechixy.kick.components.backEnter
+import com.lechixy.kick.components.PageBackMotion
+import com.lechixy.kick.components.BackPage
 import android.app.PictureInPictureUiState
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -667,162 +671,159 @@ fun KickApp(restorePending: Boolean = false) {
                                     )
                                 }
                             }
-                            NavHost(
-                                navController = navController,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .consumeWindowInsets(WindowInsets.statusBars),
-                                startDestination = "home",
-                                enterTransition = {
-                                    com.lechixy.kick.components.navigationEnter(
-                                        initialState.destination.route,
-                                        targetState.destination.route
-                                    )
-                                },
-                                exitTransition = {
-                                    com.lechixy.kick.components.navigationExit(
-                                        initialState.destination.route,
-                                        targetState.destination.route
-                                    )
-                                },
-                                popEnterTransition = {
-                                    com.lechixy.kick.components.navigationPopEnter(
-                                        initialState.destination.route,
-                                        targetState.destination.route
-                                    )
-                                },
-                                popExitTransition = {
-                                    com.lechixy.kick.components.navigationPopExit(
-                                        initialState.destination.route,
-                                        targetState.destination.route
-                                    )
-                                }
-
-                            ) {
-                                composable("home") {
-                                    val homeViewModel: HomeViewModel = hiltViewModel()
-                                    HomeScreen(
-                                        viewModel = homeViewModel,
-                                        onStreamClick = { channelSlug, source ->
-                                            openChannel(
-                                                channelSlug,
-                                                source
-                                            )
-                                        },
-                                        onFollowingClick = {
-                                            navController.navigate("following") {
-                                                launchSingleTop = true
-                                            }
-                                        },
-                                        onHistoryMoreClick = {
-                                            navController.navigate(WatchHistoryRoute) {
-                                                launchSingleTop = true
-                                            }
-                                        }
-                                    )
-                                }
-
-                                composable(WatchHistoryRoute) { entry ->
-                                    val homeEntry = remember(entry) { navController.getBackStackEntry("home") }
-                                    WatchHistoryScreen(
-                                        viewModel = hiltViewModel(homeEntry),
-                                        onBack = { navController.popBackStack() },
-                                    )
-                                }
-
-                                composable("following") {
-                                    val followingViewModel: FollowingViewModel = viewModel()
-                                    FollowingScreen(
-                                        viewModel = followingViewModel,
-                                        onStreamClick = { channelSlug, source ->
-                                            openChannel(
-                                                channelSlug,
-                                                source
-                                            )
-                                        }
-                                    )
-                                }
-
-                                composable(
-                                    "search?query={query}",
-                                    arguments = listOf(navArgument("query") { defaultValue = "" })
-                                ) { entry ->
-                                    SearchScreen(
-                                        viewModel = searchViewModel,
-                                        initialQuery = entry.arguments?.getString("query")
-                                            .orEmpty(),
-                                        onChannelClick = { channelSlug, source ->
-                                            openChannel(
-                                                channelSlug,
-                                                source
-                                            )
-                                        }
-                                    )
-                                }
-
-                                composable(
-                                    "browse?slug={slug}",
-                                    arguments = listOf(navArgument("slug") { defaultValue = "" })
-                                ) { entry ->
-                                    com.lechixy.kick.screens.browse.BrowseScreen(
-                                        selectedSlug = entry.arguments?.getString("slug"),
-                                        onEventsClick = { navController.navigate("events") { launchSingleTop = true } }
-                                    )
-                                }
-                                composable(
-                                    "category/{slug}",
-                                    arguments = listOf(navArgument("slug") { type = NavType.StringType }),
+                            PageBackMotion(navController) {
+                                NavHost(
+                                    navController = navController,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .consumeWindowInsets(WindowInsets.statusBars).clipToBounds(),
+                                    startDestination = "home",
+                                    enterTransition = {
+                                        com.lechixy.kick.components.navigationEnter(
+                                            initialState.destination.route,
+                                            targetState.destination.route
+                                        )
+                                    },
+                                    exitTransition = {
+                                        com.lechixy.kick.components.navigationExit(
+                                            initialState.destination.route,
+                                            targetState.destination.route
+                                        )
+                                    },
+                                    popEnterTransition = {
+                                        com.lechixy.kick.components.navigationPopEnter(
+                                            initialState.destination.route,
+                                            targetState.destination.route
+                                        )
+                                    },
+                                    popExitTransition = {
+                                        com.lechixy.kick.components.navigationPopExit(
+                                            initialState.destination.route,
+                                            targetState.destination.route
+                                        )
+                                    },
+                                    predictivePopEnterTransition = { _ -> backEnter() },
+                                    predictivePopExitTransition = { _ -> backExit() },
                                 ) {
-                                    com.lechixy.kick.screens.category.CategoryScreen(
-                                        viewModel = hiltViewModel(),
-                                        eventsViewModel = hiltViewModel(eventsOwner),
-                                        onBack = { navController.popBackStack() },
-                                        onStreamClick = openChannel,
-                                        onEventClick = openEvent,
-                                        onClipClick = openClip,
-                                    )
-                                }
-                                composable("events") {
-                                    com.lechixy.kick.screens.events.EventsScreen(
-                                        onEventClick = openEvent,
-                                        viewModel = hiltViewModel(eventsOwner),
-                                    )
-                                }
-                                composable(
-                                    "events/{slug}",
-                                    arguments = listOf(navArgument("slug") { type = NavType.StringType }),
-                                ) {
-                                    com.lechixy.kick.screens.events.EventDetailScreen(
-                                        viewModel = hiltViewModel(),
-                                        onBack = { navController.popBackStack() },
-                                        onStreamClick = openChannel,
-                                        onClipClick = openClip,
-                                    )
-                                }
-
-                                composable("you") {
-                                    YouHost(
-                                        onExit = { navController.popBackStack() },
-                                        onChannelClick = { openChannel(it, null) },
-                                    )
-                                }
-                                composable("you/downloads") {
-                                    YouHost({ navController.popBackStack() }, { openChannel(it, null) }, YouPage.DOWNLOADS)
-                                }
-                                composable("you/data-usage") {
-                                    YouHost({ navController.popBackStack() }, { openChannel(it, null) }, YouPage.DATA_USAGE)
-                                }
-
-                                composable("settings") { settingsContent(null) }
-                                // Previously saved back stacks can contain a settings subpage as a root destination.
-                                composable(
-                                    route = "settings/{settingRoute}",
-                                    arguments = listOf(navArgument("settingRoute") { type = NavType.StringType }),
-                                ) { entry ->
-                                    val section = entry.arguments?.getString("settingRoute")
-                                    settingsContent(SettingsDestinations.entries.firstOrNull {
-                                        it.name.equals(section, ignoreCase = true)
-                                    } ?: SettingsDestinations.ABOUT)
+                                    composable("home") { BackPage {
+                                        val homeViewModel: HomeViewModel = hiltViewModel()
+                                        HomeScreen(
+                                            viewModel = homeViewModel,
+                                            onStreamClick = { channelSlug, source ->
+                                                openChannel(
+                                                    channelSlug,
+                                                    source
+                                                )
+                                            },
+                                            onFollowingClick = {
+                                                navController.navigate("following") {
+                                                    launchSingleTop = true
+                                                }
+                                            },
+                                            onHistoryMoreClick = {
+                                                navController.navigate(WatchHistoryRoute) {
+                                                    launchSingleTop = true
+                                                }
+                                            }
+                                        )
+                                    } }
+                                    composable(WatchHistoryRoute) { entry -> BackPage {
+                                        val homeEntry = remember(entry) { navController.getBackStackEntry("home") }
+                                        WatchHistoryScreen(
+                                            viewModel = hiltViewModel(homeEntry),
+                                            onBack = { navController.popBackStack() },
+                                        )
+                                    } }
+                                    composable("following") { BackPage {
+                                        val followingViewModel: FollowingViewModel = viewModel()
+                                        FollowingScreen(
+                                            viewModel = followingViewModel,
+                                            onStreamClick = { channelSlug, source ->
+                                                openChannel(
+                                                    channelSlug,
+                                                    source
+                                                )
+                                            }
+                                        )
+                                    } }
+                                    composable(
+                                        "search?query={query}",
+                                        arguments = listOf(navArgument("query") { defaultValue = "" })
+                                    ) { entry -> BackPage {
+                                        SearchScreen(
+                                            viewModel = searchViewModel,
+                                            initialQuery = entry.arguments?.getString("query")
+                                                .orEmpty(),
+                                            onChannelClick = { channelSlug, source ->
+                                                openChannel(
+                                                    channelSlug,
+                                                    source
+                                                )
+                                            }
+                                        )
+                                    } }
+                                    composable(
+                                        "browse?slug={slug}",
+                                        arguments = listOf(navArgument("slug") { defaultValue = "" })
+                                    ) { entry -> BackPage {
+                                        com.lechixy.kick.screens.browse.BrowseScreen(
+                                            selectedSlug = entry.arguments?.getString("slug"),
+                                            onEventsClick = { navController.navigate("events") { launchSingleTop = true } }
+                                        )
+                                    } }
+                                    composable(
+                                        "category/{slug}",
+                                        arguments = listOf(navArgument("slug") { type = NavType.StringType }),
+                                    ) { BackPage {
+                                        com.lechixy.kick.screens.category.CategoryScreen(
+                                            viewModel = hiltViewModel(),
+                                            eventsViewModel = hiltViewModel(eventsOwner),
+                                            onBack = { navController.popBackStack() },
+                                            onStreamClick = openChannel,
+                                            onEventClick = openEvent,
+                                            onClipClick = openClip,
+                                        )
+                                    } }
+                                    composable("events") { BackPage {
+                                        com.lechixy.kick.screens.events.EventsScreen(
+                                            onEventClick = openEvent,
+                                            viewModel = hiltViewModel(eventsOwner),
+                                        )
+                                    } }
+                                    composable(
+                                        "events/{slug}",
+                                        arguments = listOf(navArgument("slug") { type = NavType.StringType }),
+                                    ) { BackPage {
+                                        com.lechixy.kick.screens.events.EventDetailScreen(
+                                            viewModel = hiltViewModel(),
+                                            onBack = { navController.popBackStack() },
+                                            onStreamClick = openChannel,
+                                            onClipClick = openClip,
+                                        )
+                                    } }
+                                    composable("you") { BackPage {
+                                        YouHost(
+                                            onExit = { navController.popBackStack() },
+                                            onChannelClick = { openChannel(it, null) },
+                                        )
+                                    } }
+                                    composable("you/downloads") { BackPage {
+                                        YouHost({ navController.popBackStack() }, { openChannel(it, null) }, YouPage.DOWNLOADS)
+                                    } }
+                                    composable("you/data-usage") { BackPage {
+                                        YouHost({ navController.popBackStack() }, { openChannel(it, null) }, YouPage.DATA_USAGE)
+                                    } }
+                                    composable("settings") { BackPage { settingsContent(null) } }
+                                    // Previously saved back stacks can contain a settings subpage as a root destination.
+                                    composable(
+                                        route = "settings/{settingRoute}",
+                                        arguments = listOf(navArgument("settingRoute") { type = NavType.StringType }),
+                                    ) { entry -> BackPage {
+                                        val section = entry.arguments?.getString("settingRoute")
+                                        settingsContent(SettingsDestinations.entries.firstOrNull {
+                                            it.name.equals(section, ignoreCase = true)
+                                        } ?: SettingsDestinations.ABOUT)
+                                    } }
                                 }
                             }
 
@@ -920,6 +921,10 @@ fun KickApp(restorePending: Boolean = false) {
                             releaseViewModel::dismiss
                         )
                     }
+                    // Never over a stream.
+                    com.lechixy.kick.screens.settings.StarHost(
+                        free = canShowWinterWelcome && visibleWinterWelcome == null && playerHost.mode == PlayerMode.Hidden,
+                    )
                     visibleWinterWelcome?.let { welcome ->
                         val preview = winterPreview != null
                         val dismiss = { if (preview) winterPreview = null else winterWelcome = null }

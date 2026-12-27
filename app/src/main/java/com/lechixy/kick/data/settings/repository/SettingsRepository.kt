@@ -69,6 +69,23 @@ class SettingsRepository @Inject constructor(
         return welcome
     }
 
+    /** Counts [today] as a day of use and says whether it is time to ask for a star, which happens once. */
+    suspend fun recordDayForStar(today: LocalDate): Boolean {
+        var ask = false
+        dataStore.edit { preferences ->
+            if (preferences[SettingsKeys.STAR_ASKED.key] == true) return@edit
+            val day = today.toEpochDay().toInt()
+            var days = preferences[SettingsKeys.STAR_DAYS.key] ?: 0
+            if (preferences[SettingsKeys.STAR_LAST_DAY.key] != day) {
+                days++
+                preferences[SettingsKeys.STAR_DAYS.key] = days
+                preferences[SettingsKeys.STAR_LAST_DAY.key] = day
+            }
+            ask = days >= DAYS_BEFORE_STAR
+        }
+        return ask
+    }
+
     /** Persist the launch marker atomically before any release network request. */
     suspend fun recordStartupVersion(version: String): Boolean {
         val keys = com.lechixy.kick.data.settings.model.SettingsKeys
@@ -122,3 +139,6 @@ internal fun <T> MutablePreferences.setSetting(setting: SettingKey<T>, value: T)
     this[setting.key] = value
     return true
 }
+
+/** Someone who comes back on this many days likes the app enough to be asked for a star. */
+internal const val DAYS_BEFORE_STAR = 3

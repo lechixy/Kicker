@@ -31,6 +31,7 @@ import javax.inject.Singleton
 object ReleaseConfig {
     const val OWNER = "lechixy"
     const val REPOSITORY = "Kicker"
+    const val PROJECT_URL = "https://github.com/$OWNER/$REPOSITORY"
     const val API_URL = "https://api.github.com/"
     const val RELEASES_URL = "https://github.com/$OWNER/$REPOSITORY/releases"
     // Set this for a store flavor when its listing is published; GitHub works with F-Droid/Obtainium builds.
