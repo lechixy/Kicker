@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Installing the app's own updates from GitHub; a Google Play build must go without these two. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <attribution android:tag="@string/audio_attribution_empty_tag" android:label="@string/audio_attribution_label" />
     <uses-permission
         android:name="android.permission.FOREGROUND_SERVICE"

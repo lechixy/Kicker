@@ -916,7 +916,7 @@ fun KickApp(restorePending: Boolean = false) {
                         challengesOpen,
                         { challengesOpen = false })
                     if (!restorePending && !challengesOpen) releaseDialogs.firstOrNull()?.let { request ->
-                        com.lechixy.kick.components.ReleaseDialog(
+                        com.lechixy.kick.screens.settings.ReleaseDialogHost(
                             request,
                             releaseViewModel::dismiss
                         )

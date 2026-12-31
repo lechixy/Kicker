@@ -46,7 +46,8 @@ data class GitHubRelease(
     @SerialName("published_at") val publishedAt: String? = null,
     @SerialName("html_url") val htmlUrl: String = ReleaseConfig.RELEASES_URL,
     val draft: Boolean = false,
-    val prerelease: Boolean = false
+    val prerelease: Boolean = false,
+    val assets: List<GitHubAsset> = emptyList(),
 ) {
     val publicationTime: Instant?
         get() = try {
@@ -55,6 +56,14 @@ data class GitHubRelease(
             null
         }
 }
+
+@Serializable
+data class GitHubAsset(
+    val name: String,
+    val size: Long = 0,
+    @SerialName("browser_download_url") val downloadUrl: String = "",
+    val digest: String? = null,
+)
 
 internal interface ReleaseApi {
     @GET("repos/{owner}/{repo}/releases?per_page=100")

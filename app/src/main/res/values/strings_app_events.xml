@@ -17,6 +17,16 @@
     <string name="release_no_notes">Release notes are not available right now, you can view published releases on GitHub</string>
     <string name="release_update">Update</string>
     <string name="release_later">Maybe later</string>
+    <string name="release_update_hint">Downloads %1$s and installs it over this version. Your data stays. Kicker closes to finish, just open it again</string>
+    <string name="release_update_permission">Android asks you once to allow Kicker to install its updates. Turn it on, then come back</string>
+    <string name="release_update_allow">Open settings</string>
+    <string name="release_update_downloading">Downloading, %1$d%%</string>
+    <string name="release_update_installing">Installing. Kicker closes when it is done, just open it again</string>
+    <string name="release_update_failed_download">The download did not finish. Check your connection and try again</string>
+    <string name="release_update_failed_space">There is not enough free space for the update</string>
+    <string name="release_update_failed_incompatible">This copy of Kicker is signed with a different key, so it cannot be updated from here</string>
+    <string name="release_update_failed_install">Android could not install the update</string>
+    <string name="release_open_github">Open GitHub</string>
     <string name="live_signal_incoming">ACQUIRING SIGNAL</string>
     <string name="live_signal_connected">SIGNAL CONNECTED</string>
     <string name="live_reveal_headline">LIVE</string>

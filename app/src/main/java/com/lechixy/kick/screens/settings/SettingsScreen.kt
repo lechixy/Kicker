@@ -45,7 +45,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lechixy.kick.BuildConfig
 import com.lechixy.kick.R
 import com.lechixy.kick.components.ColoredAppText
-import com.lechixy.kick.components.ReleaseDialog
 import com.lechixy.kick.components.animatedCreatorCard
 import com.lechixy.kick.components.releaseDateLabel
 import com.lechixy.kick.components.settings.SettingCard
@@ -53,6 +52,7 @@ import com.lechixy.kick.components.settings.SettingsContentWidth
 import com.lechixy.kick.data.releases.GitHubRelease
 import com.lechixy.kick.data.releases.ReleaseDialogMode
 import com.lechixy.kick.data.releases.ReleaseDialogRequest
+import com.lechixy.kick.data.releases.newestRelease
 import com.lechixy.kick.data.settings.model.SettingsKeys
 import com.lechixy.kick.data.settings.repository.LocalSettingsRepository
 import com.lechixy.kick.util.AppUtils.getVersionAndInfo
@@ -179,7 +179,10 @@ internal fun SettingsAboutPage(
             }
         }
     }
-    selected?.let { ReleaseDialog(ReleaseDialogRequest(ReleaseDialogMode.WhatsNew, it), { selected = null }) }
+    selected?.let { release ->
+        val update = release == newestRelease(state.releases, BuildConfig.VERSION_NAME)
+        ReleaseDialogHost(ReleaseDialogRequest(if (update) ReleaseDialogMode.UpdateAvailable else ReleaseDialogMode.WhatsNew, release), { selected = null })
+    }
 }
 
 @Composable
