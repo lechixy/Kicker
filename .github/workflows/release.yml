@@ -64,6 +64,8 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/kicker-release.keystore
           REQUIRE_RELEASE_SIGNING: 'true'
+          # Only the published builds report crashes. A DSN only allows sending, so it is not a secret.
+          ORG_GRADLE_PROJECT_sentryDsn: https://7e462ec20f8877e72ce50f54e2fb5be6@o4511704731680768.ingest.de.sentry.io/4512697357631568
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail

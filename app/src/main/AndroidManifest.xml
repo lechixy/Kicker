@@ -68,6 +68,12 @@
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:launchMode="singleTop" android:windowSoftInputMode="adjustResize" />
 
+        <!-- Crash reports start from KickApplication, and only if the setting allows it. -->
+        <provider android:name="io.sentry.android.core.SentryInitProvider"
+            android:authorities="${applicationId}.SentryInitProvider" tools:node="remove" />
+        <provider android:name="io.sentry.android.core.SentryPerformanceProvider"
+            android:authorities="${applicationId}.SentryPerformanceProvider" tools:node="remove" />
+
         <!-- Services-->
         <!-- Android 12 ve öncesinde AppCompat'in seçilen dili kalıcı tutabilmesi için zorunlu servis -->
         <service

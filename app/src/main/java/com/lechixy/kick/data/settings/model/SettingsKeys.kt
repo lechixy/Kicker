@@ -53,6 +53,8 @@ object SettingsKeys {
         defaultValue = "system",
         type = SettingType.StringType
     )
+    /** On unless turned off; see `CrashReports`. */
+    val CRASH_REPORTS = SettingKey(booleanPreferencesKey("crash_reports"), true, SettingType.BooleanType)
     val THEME = SettingKey(
         key = stringPreferencesKey("theme"),
         defaultValue = "system",
@@ -270,6 +272,7 @@ object SettingsKeys {
         listOf(
             NAVIGATION_RAIL_EXPANDED,
             APP_LANGUAGE,
+            CRASH_REPORTS,
             THEME,
             DYNAMIC_COLOR,
             BLUR_EFFECTS,

@@ -121,6 +121,7 @@ On Windows, use `gradlew.bat assembleDebug`. APKs are written to `app/build/outp
 - Signing in is optional and happens on Kick's own login page inside the app. Kicker talks to Kick directly and has no backend that receives your credentials or session.
 - Your session stays on your device, encrypted with a key held in **Android Keystore**, outside Android backups and settings exports. See [SecureSessionStore.kt](app/src/main/java/com/lechixy/kick/data/account/local/SecureSessionStore.kt).
 - Signing out clears the saved session, and uninstalling removes it with the app. To revoke sessions on Kick's side, use Kick's account security settings.
+- **Crash reports and usage data:** to find problems and improve the app, Kicker sends crashes, freezes, and how often it is opened to [Sentry](https://sentry.io/privacy/), with the app version, Android version, device model and hardware, and a random installation ID. It leaves out your account, chat, and what you watch. The data is used only to improve Kicker and is never sold. This is on by default; turn it off in **Settings > General > Privacy**, and unsent reports and the ID are deleted.
 - Using Kick through Kicker still involves Kick's own services and privacy practices.
 
 ## Contributing

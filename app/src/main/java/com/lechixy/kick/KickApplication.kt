@@ -13,11 +13,13 @@ import javax.inject.Inject
 @HiltAndroidApp
 class KickApplication : Application() {
     @Inject lateinit var settingsBackupManager: SettingsBackupManager
+    @Inject lateinit var crashReports: com.lechixy.kick.data.diagnostics.CrashReports
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
+        applicationScope.launch { crashReports.run() }
         com.lechixy.kick.data.favorites.local.FavoriteUsersStore.init(this)
         AccountGraph.init(this)
         applicationScope.launch { publishLauncherShortcuts(this@KickApplication, AccountGraph.auth.session) }

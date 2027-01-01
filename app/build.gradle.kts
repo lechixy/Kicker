@@ -67,9 +67,12 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             manifestPlaceholders["appLabel"] = "Kicker Test"
+            buildConfigField("String", "SENTRY_DSN", "\"\"")
         }
         release {
             signingConfig = signingConfigs.getByName("debug")
+            // Where crash reports go; without it the app sends none. A DSN only allows sending, so it is not a secret.
+            buildConfigField("String", "SENTRY_DSN", "\"${providers.gradleProperty("sentryDsn").getOrElse("")}\"")
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -151,6 +154,8 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
     // OkHttp
     implementation(libs.logging.interceptor)
+    // Crash reports
+    implementation(libs.sentry.android.core)
     // Coil
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

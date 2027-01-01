@@ -99,6 +99,7 @@ Kaynaktan derlemek için JDK 21 ve güncel Android Studio ile projeyi aç veya `
 - Giriş yapmak isteğe bağlıdır ve uygulama içinde Kick'in kendi giriş sayfasında yapılır. Kicker doğrudan Kick ile konuşur; giriş bilgilerini veya oturumunu alan bir sunucusu yoktur.
 - Oturumun cihazında, **Android Keystore**'da tutulan bir anahtarla şifreli kalır; Android yedeklerine ve ayar dışa aktarımına girmez.
 - Çıkış yapmak kayıtlı oturumu siler, uygulamayı kaldırmak da onu birlikte kaldırır. Kick tarafındaki oturumları kapatmak için Kick'in hesap güvenliği ayarlarını kullan.
+- **Hata raporları ve kullanım verisi:** Kicker, sorunları bulmak ve uygulamayı geliştirmek için çökmeleri, donmaları ve ne sıklıkla açıldığını [Sentry](https://sentry.io/privacy/)'ye gönderir. Yanına uygulama sürümünü, Android sürümünü, cihazın modelini ve donanım bilgisini, bir de rastgele bir kurulum kimliğini ekler. Hesabın, sohbetin ve izlediklerin gönderilmez. Veriler yalnızca Kicker'ı geliştirmek için kullanılır, satılmaz. Varsayılan olarak açıktır; **Ayarlar > Genel > Gizlilik** bölümünden kapatabilirsin. Kapatınca gönderilmemiş raporlar ve kimlik silinir.
 - Kick'i Kicker ile kullanırken de Kick'in kendi servisleri ve gizlilik uygulamaları geçerlidir.
 
 ## Katkıda bulunma

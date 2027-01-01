@@ -130,6 +130,9 @@
     <string name="settings_group_navigation">Gezinme</string>
     <string name="settings_group_language">Dil ve öneriler</string>
     <string name="settings_group_backup">Yedekleme ve geri yükleme</string>
+    <string name="settings_group_privacy">Gizlilik</string>
+    <string name="settings_crash_reports">Hata raporları ve kullanım verisi</string>
+    <string name="settings_crash_reports_description">Sorunları bulup Kicker\'ı geliştirmeme yardımcı olur. Çökmeler, donmalar, uygulamanın ne sıklıkla açıldığı, cihaz ve uygulama sürümü gönderilir. Hesabın, sohbetin ve izlediklerin gönderilmez, veriler satılmaz.</string>
     <string name="settings_group_streaming">Yayın oynatma</string>
     <string name="settings_group_audio">Ses</string>
     <string name="settings_group_player_layout">Oynatıcı düzeni</string>

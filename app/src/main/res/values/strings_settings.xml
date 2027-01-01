@@ -131,6 +131,9 @@
     <string name="settings_group_navigation">Navigation</string>
     <string name="settings_group_language">Language and recommendations</string>
     <string name="settings_group_backup">Backup and restore</string>
+    <string name="settings_group_privacy">Privacy</string>
+    <string name="settings_crash_reports">Crash reports and usage data</string>
+    <string name="settings_crash_reports_description">Helps me find problems and improve Kicker. Sends crashes, freezes, how often the app is opened, and the device and app version. Never your account, chat or what you watch, and never sold.</string>
     <string name="settings_group_streaming">Streaming</string>
     <string name="settings_group_audio">Audio</string>
     <string name="settings_group_player_layout">Player layout</string>

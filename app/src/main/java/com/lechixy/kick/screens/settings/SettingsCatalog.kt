@@ -151,6 +151,12 @@ internal fun settingsCatalog(expandGroups: Boolean = false): List<SettingsEntry>
                 onClick = backup?.exportSettings
             )
         },
+        SettingsEntry("crash-reports", R.string.settings_crash_reports, R.string.settings_crash_reports_description,
+            general, R.string.settings_group_privacy) {
+            SettingSwitch(SettingsKeys.CRASH_REPORTS, stringResource(R.string.settings_crash_reports),
+                description = stringResource(R.string.settings_crash_reports_description),
+                icon = R.drawable.lock_24dp_e3e3e3_fill0_wght400_grad0_opsz24)
+        },
         SettingsEntry("theme", R.string.settings_theme, null, custom, R.string.settings_group_appearance) {
             SettingDropdown(SettingsKeys.THEME, stringResource(R.string.settings_theme), options = listOf(
                 "system" to stringResource(R.string.settings_system), "light" to stringResource(R.string.settings_light),
