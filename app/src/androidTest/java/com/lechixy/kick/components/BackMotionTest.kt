@@ -3,6 +3,7 @@ package com.lechixy.kick.components
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -11,7 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.navigation.NavHostController
@@ -36,7 +41,7 @@ class BackMotionTest {
                 nav = rememberNavController()
                 PageBackMotion(nav) {
                     NavHost(nav, "one", predictivePopEnterTransition = { _ -> backEnter() }, predictivePopExitTransition = { _ -> backExit() }) {
-                        composable("one") { BackPage { Text("one", Modifier.fillMaxSize().testTag("one")) } }
+                        composable("one") { BackPage { Text("one", Modifier.fillMaxSize().background(Color.Red).testTag("one")) } }
                         composable("two") {
                             BackPage {
                                 BackHandler(held) { held = false }
@@ -106,6 +111,24 @@ class BackMotionTest {
         settle()
         assertEquals("one", route())
         assertEquals(full, page("one"))
+    }
+
+    /** Page two has no ground of its own, and page one is red. */
+    @Test fun thePageBehindNeverShowsThrough() {
+        fun check(moment: String) = repeat(10) { frame ->
+            rule.mainClock.advanceTimeByFrame()
+            val pixels = rule.onNode(isRoot()).captureToImage().toPixelMap()
+            val center = pixels[pixels.width / 2, pixels.height / 2]
+            assertEquals("$moment, frame $frame: $center", center.green, center.red, 0.05f)
+        }
+        rule.runOnUiThread { back.dispatchOnBackStarted(BackEventCompat(0f, 500f, 0f, BackEventCompat.EDGE_LEFT)) }
+        check("touched")
+        rule.runOnUiThread { back.dispatchOnBackProgressed(BackEventCompat(60f, 500f, 0.2f, BackEventCompat.EDGE_LEFT)) }
+        check("held")
+        rule.runOnUiThread { back.dispatchOnBackCancelled() }
+        check("cancelled")
+        rule.mainClock.advanceTimeBy(300)
+        check("coming to rest")
     }
 
     @Test fun theButtonAndTheHandlersOfThePageStillWork() {

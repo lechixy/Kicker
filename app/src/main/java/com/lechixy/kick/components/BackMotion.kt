@@ -159,7 +159,8 @@ internal fun AnimatedVisibilityScope.BackPage(content: @Composable () -> Unit) {
             Modifier
                 .graphicsLayer { if (back.moving) backTransform(motion, back.direction) }
                 // The pages have no ground of their own, and two of them would show through each other.
-                .drawBehind { if (back.moving && motion > 0f) drawRect(page) }
+                // At 0 too: the page that leaves starts there, and is back there when the gesture is cancelled.
+                .drawBehind { if (back.moving && motion >= 0f) drawRect(page) }
                 // Tells the card from the page behind it where both are nearly black.
                 .drawWithContent {
                     drawContent()
